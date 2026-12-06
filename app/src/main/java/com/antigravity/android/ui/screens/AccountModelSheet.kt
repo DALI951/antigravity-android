@@ -1,5 +1,7 @@
 package com.antigravity.android.ui.screens
 
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,6 +46,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -536,12 +540,36 @@ fun SignInAndPairingDialog(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            val pasteContext = LocalContext.current
             OutlinedTextField(
                 value = bearerToken,
                 onValueChange = { bearerToken = it },
                 label = { Text("OAuth Bearer Token / Gemini API Key") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
+                trailingIcon = {
+                    TextButton(
+                        onClick = {
+                            val cm = pasteContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            val clip = cm?.primaryClip
+                            val pasted = if (clip != null && clip.itemCount > 0) {
+                                clip.getItemAt(0).coerceToText(pasteContext)?.toString()?.trim().orEmpty()
+                            } else {
+                                ""
+                            }
+                            if (pasted.isNotEmpty()) {
+                                bearerToken = pasted
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = "Paste",
+                            color = AntigravityCyan,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = ObsidianDeep,
                     unfocusedContainerColor = ObsidianDeep,
